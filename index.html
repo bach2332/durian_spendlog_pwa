@@ -515,6 +515,10 @@ button.lockbtn{background:#8a3b12;color:#fff}button.lockbtn:disabled{background:
       <input type="text" id="z-chat" placeholder="VD: abc.xyz" autocomplete="off">
       <div class="mut" style="margin-top:6px">Chưa có Chat ID? Bấm <a id="z-link" href="#" target="_blank" rel="noopener">mở getUpdates</a> (trang chờ khoảng 30 giây), trong lúc chờ hãy nhắn 1 tin cho bot trên Zalo, rồi tìm <code>chat</code> → <code>id</code>.</div>
       <div class="row" style="margin-top:12px"><button id="z-save">Lưu</button><button class="sec" id="z-test">Gửi thử</button><button class="sec" id="z-off" style="color:var(--bad)">Xóa kết nối</button></div>
+      <label>Link mở nhanh trong tin</label>
+      <select id="z-lf"><option value="plain">Link thường (👉 https://…)</option><option value="md">Chữ "👉 Xem chi tiết" (kiểu markdown)</option><option value="html">Chữ "👉 Xem chi tiết" (kiểu html)</option><option value="off">Không gắn link</option></select>
+      <button class="sec" id="z-lt" style="width:100%;margin-top:8px">🔗 Gửi thử 3 kiểu link</button>
+      <div class="mut" style="margin-top:4px;font-size:12.5px">Gửi 3 tin thử vào nhóm, xem kiểu nào hiện đẹp và bấm được thì chọn kiểu đó. Bấm link: app tự chuyển sang trình duyệt mặc định rồi mở thẳng khoản đó.</div>
       <div id="z-state" class="mut" style="margin-top:8px"></div>
       <div class="mut" style="margin-top:8px"><a href="#help/zalo-connection" data-hs="zalo-connection">Hướng dẫn kết nối Zalo (How to connect Zalo?)</a></div>
       </div>
@@ -567,7 +571,7 @@ button.lockbtn{background:#8a3b12;color:#fff}button.lockbtn:disabled{background:
     </details>
     <a class="menu" id="s-guide" href="#help" data-hs=""><span>Hướng dẫn sử dụng (User Guide)</span><span class="mut">›</span></a>
   </section>
-  <footer class="ft" id="ft">🌳 Sầu riêng 2027 · v20261128b</footer>
+  <footer class="ft" id="ft">🌳 Sầu riêng 2027 · v20261202a</footer>
 </main>
 
 <nav class="tabs">
@@ -643,6 +647,25 @@ const TEST_KEYS=new Set(['dr_token','dr_gist','dr_cache','dr_dirty','dr_base','d
 const SP=Storage.prototype,_lg=SP.getItem,_ls=SP.setItem,_lr=SP.removeItem;
 const rawLS={get:k=>{try{return _lg.call(localStorage,k)}catch(e){return null}},set:(k,v)=>_ls.call(localStorage,k,v),del:k=>{try{_lr.call(localStorage,k)}catch(e){}}};
 const TESTM=rawLS.get('dr_test')==='1';
+/* ---- Mở từ link trong tin Zalo: nếu đang ở trình duyệt trong Zalo thì chuyển sang trình duyệt mặc định ----
+   Android: intent:// (mở trình duyệt mặc định hoặc app đã cài); iPhone (iOS 17+): x-safari-https:// mở Safari. */
+{
+  const q=new URLSearchParams(location.search);
+  if((q.get('k')||q.get('p'))&&/zalo/i.test(navigator.userAgent)){
+    const url=location.host+location.pathname+location.search,and=/android/i.test(navigator.userAgent),ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    const go=and?'intent://'+url+'#Intent;scheme=https;action=android.intent.action.VIEW;end':ios?'x-safari-https://'+url:location.href;
+    document.addEventListener('DOMContentLoaded',()=>{
+      document.body.innerHTML='<div style="max-width:420px;margin:0 auto;padding:40px 20px;font-family:system-ui,sans-serif;text-align:center;color:#1c2412">'+
+        '<img src="icon-192.png" alt="" style="width:84px;height:84px;border-radius:20px"><h2 style="margin:14px 0 6px">Sầu riêng 2027</h2>'+
+        '<p style="color:#5b6b4c;margin:0 0 20px">Đang mở bằng trình duyệt của máy…</p>'+
+        '<a id="zl-go" href="'+go+'" style="display:block;background:#2f7d1e;color:#fff;text-decoration:none;font-weight:800;font-size:17px;padding:15px;border-radius:14px">🌐 Mở bằng trình duyệt</a>'+
+        '<p style="color:#5b6b4c;font-size:14px;line-height:1.6;margin-top:18px">Nếu không tự mở: bấm <b>⋯</b> ở góc trên bên phải Zalo → <b>Mở bằng trình duyệt</b>.</p></div>';
+      document.body.style.background='#f6f7f1';
+      setTimeout(()=>{location.href=go},300);
+    });
+    throw new Error('zalo-inapp');   /* dừng app trong trình duyệt Zalo: không đọc/hiện dữ liệu ở đây */
+  }
+}
 if(TESTM){
   const m=(st,k)=>st===localStorage&&TEST_KEYS.has(k)?'t_'+k:k;
   SP.getItem=function(k){return _lg.call(this,m(this,k))};
@@ -654,7 +677,7 @@ const K={token:'dr_token',gist:'dr_gist',cache:'dr_cache',dirty:'dr_dirty',base:
 const DEF_CATS=['Mua phân','Làm công','Làm cỏ','Phun thuốc','Thu hoạch','Mua cơm','Mua nước','Khác'];
 /* Khoản thu: item.dir==='in'. Khoản không có dir = khoản chi (dữ liệu cũ không phải đổi gì). */
 const DEF_INC=['Bán sầu riêng loại 1','Bán sầu riêng loại 2','Bán sầu riêng loại 3 / xô','Bán cà phê','Thu khác'];
-const APPV='20261128b';   /* máy có bản thấp hơn minV trên Gist sẽ không ghi lên Gist */
+const APPV='20261202a';   /* máy có bản thấp hơn minV trên Gist sẽ không ghi lên Gist */
 const AMT_WARN=1e8;   /* trên 100 triệu thì hỏi lại trước khi lưu */
 const isIn=i=>i.dir==='in';
 /* Tính năng khoản thu: mặc định ẩn, bật ở Cài đặt → Tính năng ẩn (chạm 5 lần vào dòng phiên bản cuối trang). Lưu trong Gist: feat.inc={on,t} */
@@ -1462,13 +1485,17 @@ function askConfirm(msg,yes,opt={}){
     $('#cf').onclick=e=>{if(e.target.id==='cf')done(false)};
   });
 }
-function openEdit(id){
-  const i=data.items.find(x=>x.id===id);if(!i)return;
-  if(i.type==='void'||i.voidedBy){toast('Khoản này đã bị xóa — không thể sửa');return}
+function openEdit(id,view){
+  let i=data.items.find(x=>x.id===id);if(!i)return false;
+  if(i.type==='void'&&view){const o=data.items.find(x=>x.id===i.ref);if(o)i=o}
+  const gone=i.type==='void'||!!i.voidedBy;
+  if(gone&&!view){toast('Khoản này đã bị xóa — không thể sửa');return false}
   editId=i.id;$('#e-date').value=i.date;$('#e-note').value=i.note;
-  const lp=lockOf(i),inc=isIn(i);
+  const inc=isIn(i);let lp=lockOf(i);
+  if(gone){const v=data.items.find(x=>x.id===i.voidedBy)||i,vt=v.at?new Date(v.at):null;
+    lp={_gone:1};$('#e-lock').textContent='🗑️ Đã xóa'+(v.by?' bởi '+v.by:'')+(vt&&!isNaN(vt)?' lúc '+dmy(ds(vt)).slice(0,5)+' '+String(vt.getHours()).padStart(2,'0')+':'+String(vt.getMinutes()).padStart(2,'0'):'')+(v.why?' · 💬 '+v.why:'')}
   $('#e-title').textContent=inc?'Chi tiết khoản thu':'Chi tiết khoản chi';
-  $('#e-lock').hidden=!lp;if(lp)$('#e-lock').textContent='🔒 Thuộc '+GD[lp.g].n+' · Đợt '+lp.no+' (đã chốt đến '+dmy(lp.to)+') · chỉ xem, không sửa / xóa';
+  $('#e-lock').hidden=!lp;if(lp&&!lp._gone)$('#e-lock').textContent='🔒 Thuộc '+GD[lp.g].n+' · Đợt '+lp.no+' (đã chốt đến '+dmy(lp.to)+') · chỉ xem, không sửa / xóa';
   ['#e-note','#e-cat'].forEach(k=>$(k).disabled=!!lp);$('#e-g').style.pointerEvents=lp?'none':'';$('#e-g').style.opacity=lp?.6:'';
   $('#e-save').style.display=$('#e-del').style.display=lp?'none':'';$('#e-cancel').textContent=lp?'Đóng':'Hủy';
   fillCats('#e-cat',false,i.category,inc?incCats():data.categories);
@@ -1478,7 +1505,17 @@ function openEdit(id){
   $('#e-amt').value=(inc?'+':'')+money(i.amount);
   const ut=i.upd?new Date(i.upd):null,hm=d=>dmy(ds(d)).slice(0,5)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   $('#e-who').textContent=['👤 Tạo: '+(i.by||'không rõ'),i.eb||i.upd?'✏️ Sửa cuối: '+(i.eb||'không rõ')+(ut&&!isNaN(ut)?' · '+hm(ut):''):''].filter(Boolean).join(' · ');
-  $('#modal').classList.add('on');
+  $('#modal').classList.add('on');return true;
+}
+/* ---- Mở thẳng từ link Zalo: ?k=<mã khoản> | ?p=<mã đợt chốt> (&t=1 nếu tin từ chế độ test) ---- */
+const DL=(()=>{const q=new URLSearchParams(location.search),o={k:q.get('k'),p:q.get('p'),t:q.get('t')==='1'};
+  if(o.k||o.p){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}return o.k||o.p?o:null})();
+function deepOpen(final){
+  if(!DL||DL.done)return;
+  if(DL.t!==TESTM&&!DL.warned){DL.warned=1;toast(DL.t?'⚠️ Link này từ tin Zalo chế độ TEST — máy đang ở chế độ thật':'⚠️ Link này từ sổ thật — máy đang ở chế độ TEST')}
+  if(DL.k){const ok=data.items.some(x=>x.id===DL.k);if(ok){DL.done=1;showTab(isIn(data.items.find(x=>x.id===DL.k))?'hist':'hist');renderAll();openEdit(DL.k,true);return}}
+  if(DL.p){if((data.periods||[]).some(x=>x.id===DL.p)){DL.done=1;statMode='close';perSel=DL.p;showTab('stat');renderAll();return}}
+  if(final){DL.done=1;toast(tok()?'Không tìm thấy '+(DL.p?'đợt chốt sổ':'khoản')+' này (có thể đã bị xóa hẳn hoặc thuộc sổ khác)':'Máy này chưa kết nối sổ — vào Cài đặt → Thiết lập nhanh')}
 }
 document.addEventListener('click',async e=>{
   const it=e.target.closest('.item,[data-edit]');
@@ -1538,7 +1575,7 @@ $('#e-del').onclick=async()=>{
   const r={id:uid(),date:i.date,note:'Xóa: '+(i.note||''),category:i.category,amount:-i.amount,type:'void',ref:i.id,at:new Date().toISOString(),why};if(who())r.by=who();if(i.g)r.g=i.g;if(inc)r.dir='in';
   const bak={...i};i.voidedBy=r.id;i.upd=r.at;data.items.push(r);
   if(!keepLocal()){data.items.pop();Object.keys(i).forEach(k=>delete i[k]);Object.assign(i,bak);fullAlert();return}
-  zlQueue('del',r.id,'',[zlG(i.g),'🗑️ '+zlName(who())+' · Xóa '+(inc?'thu':'chi'),(inc?'💵 ':'💸 ')+'−'+money(i.amount)+' · '+i.category,zlDay(i.date)+(i.note?' · '+i.note:''),'💬 Lý do: '+why].join('\n'));
+  zlQueue('del',r.id,'',[zlG(i.g),'🗑️ '+zlName(who())+' · Xóa '+(inc?'thu':'chi'),(inc?'💵 ':'💸 ')+'−'+money(i.amount)+' · '+i.category,zlDay(i.date)+(i.note?' · '+i.note:''),'💬 Lý do: '+why].join('\n'),{q:'k',id:i.id});
   closeM();renderAll();save();toast('Đã xóa (ghi dòng âm)');
 };
 
@@ -1634,7 +1671,7 @@ $('#c-go').onclick=async()=>{
   const bak=data.periods;data.periods=periodUnion(data.periods,[rec]);
   if(!data.periods.some(p=>p.id===rec.id)){data.periods=bak;toast('Kỳ này vừa được máy khác chốt');renderAll();return}
   if(!keepLocal()){data.periods=bak;fullAlert();return}
-  zlQueue('close',rec.id,'',zlClose(rec));
+  zlQueue('close',rec.id,'',zlClose(rec),{q:'p',id:rec.id});
   cG='';$('#c-to').value='';renderAll();
   toast('🔒 Đã chốt '+GD[g].n+' đợt '+no+', đang lưu lên server...');
   const ok=await sync({local:true});
@@ -1917,6 +1954,18 @@ const zlOn=()=>!!zlCfg()&&!zlMuted();
 /* Che giá trị nhạy cảm: chỉ hiện vài ký tự đầu/cuối, không bao giờ hiện đủ */
 function mask(v){v=String(v||'');if(!v)return '';if(v.length<=6)return v[0]+'••••';const n=v.length>=20?4:2;return v.slice(0,n)+'••••'+v.slice(-2)}
 const ZAPI='https://bot-api.zaloplatforms.com/bot';
+/* Link mở nhanh trong tin Zalo. Kiểu: off | plain (link thường) | md (markdown) | html — chọn ở Cài đặt → Zalo */
+const ZLF='dr_zl_lf',zlLf=()=>{try{return localStorage.getItem(ZLF)||'plain'}catch(e){return 'plain'}};
+const appUrl=(q,id)=>location.origin+location.pathname.replace(/index\.html$/,'')+'?'+q+'='+encodeURIComponent(id)+(TESTM?'&t=1':'');
+const hEsc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function zlLinkBody(chat,text,lk,fmt){
+  fmt=fmt||zlLf();const u=lk?appUrl(lk.q,lk.id):'',P={chat_id:chat};
+  if(!u||fmt==='off')P.text=text;
+  else if(fmt==='md'){P.text=text+'\n[👉 Xem chi tiết]('+u+')';P.parse_mode='markdown'}
+  else if(fmt==='html'){P.text=hEsc(text)+'\n<a href="'+u+'">👉 Xem chi tiết</a>';P.parse_mode='html'}
+  else P.text=text+'\n👉 '+u;
+  P.text=P.text.slice(0,2000);return new URLSearchParams(P);
+}
 /* Gửi tin "Kết nối Zalo thành công" (dùng cho Gửi thử và sau Thiết lập nhanh).
    Trả về {ok:true|false|null, msg}: null = đã gửi nhưng trình duyệt không đọc được phản hồi. */
 async function zlHello(src){
@@ -1953,7 +2002,7 @@ function zlFill(){
 const ZQK='dr_zq';
 let zq=(()=>{try{return JSON.parse(localStorage.getItem(ZQK)||'[]')}catch(e){return[]}})(),zqBusy=false;
 function zqSave(){try{zq.length?localStorage.setItem(ZQK,JSON.stringify(zq)):localStorage.removeItem(ZQK)}catch(e){}}
-function zlQueue(k,id,u,text){if(!zlOn())return;zq.push({k,id,u,t:(TESTM?'🧪 [TEST]\n':'')+text,at:Date.now()});zqSave()}
+function zlQueue(k,id,u,text,lk){if(!zlOn())return;const m={k,id,u,t:(TESTM?'🧪 [TEST]\n':'')+text,at:Date.now()};if(lk)m.l=lk;zq.push(m);zqSave()}
 async function zlFlush(items,periods){
   if(zqBusy||!zq.length)return;const z=zlOn()&&zlCfg();if(!z)return;
   zqBusy=true;
@@ -1964,7 +2013,8 @@ async function zlFlush(items,periods){
       const m=zq.find(ready);if(!m)break;
       const late=Date.now()-m.at>120000,d=new Date(m.at),p=n=>String(n).padStart(2,'0');
       const text=m.t+(late?' · ⏳ ghi lúc '+p(d.getHours())+':'+p(d.getMinutes())+(ds(d)!==today()?' '+p(d.getDate())+'/'+p(d.getMonth()+1):''):'');
-      try{await fetch(ZAPI+z.t+'/sendMessage',{method:'POST',mode:'no-cors',body:new URLSearchParams({chat_id:z.c,text:text.slice(0,2000)})})}
+      const body=zlLinkBody(z.c,text,m.l);
+      try{await fetch(ZAPI+z.t+'/sendMessage',{method:'POST',mode:'no-cors',body})}
       catch(e){break}           // mất mạng tới Zalo: giữ tin, lần đồng bộ sau gửi tiếp
       zq=zq.filter(x=>x!==m);zqSave();
     }
@@ -1985,7 +2035,7 @@ function zlDay(v){
 }
 function zlNew(it){
   const inc=isIn(it);
-  zlQueue('new',it.id,'',[zlG(it.g),(inc?'💰 ':'🧾 ')+zlName(it.by)+(inc?' · Thu mới':' · Chi mới'),(inc?'💵 +':'💸 ')+money(it.amount)+' · '+it.category,zlDay(it.date)+(it.note?' · '+it.note:'')].join('\n'));
+  zlQueue('new',it.id,'',[zlG(it.g),(inc?'💰 ':'🧾 ')+zlName(it.by)+(inc?' · Thu mới':' · Chi mới'),(inc?'💵 +':'💸 ')+money(it.amount)+' · '+it.category,zlDay(it.date)+(it.note?' · '+it.note:'')].join('\n'),{q:'k',id:it.id});
 }
 function zlEdit(i,oldN,oldC,oldG){
   const gC=(oldG||'')!==(i.g||''),nC=(oldN||'')!==(i.note||''),cC=oldC!==i.category;
@@ -1993,7 +2043,7 @@ function zlEdit(i,oldN,oldC,oldG){
   const l1=zlG(i.g)+(gC?'  (chuyển từ '+(GD[oldG]?GD[oldG].e+' '+GD[oldG].n:'chưa phân vườn')+')':'');
   const l4=zlDay(i.date)+(nC?' · '+(oldN||'(trống)')+' → '+(i.note||'(trống)'):i.note?' · '+i.note:'');
   const inc=isIn(i);
-  zlQueue('edit',i.id,i.upd||'',[l1,'✏️ '+zlName(who())+' · Sửa '+(inc?'thu':'chi'),(inc?'💵 +':'💸 ')+money(i.amount)+' · '+(cC?oldC+' → '+i.category:i.category),l4].join('\n'));
+  zlQueue('edit',i.id,i.upd||'',[l1,'✏️ '+zlName(who())+' · Sửa '+(inc?'thu':'chi'),(inc?'💵 +':'💸 ')+money(i.amount)+' · '+(cC?oldC+' → '+i.category:i.category),l4].join('\n'),{q:'k',id:i.id});
 }
 $('#z-token').addEventListener('input',zlLink);
 $('#z-save').onclick=()=>{
@@ -2017,6 +2067,21 @@ $('#z-off').onclick=async()=>{
   zq=[];zqSave();$('#z-token').value='';$('#z-chat').value='';zlFill();setSum();toast('Đã xóa kết nối Zalo');
 };
 function zlShow(r){const e=$('#z-state');e.textContent=(r.ok?'✅ ':r.ok===false?'⚠️ ':'ℹ️ ')+r.msg;e.style.color=r.ok?'var(--ok)':r.ok===false?'var(--warn)':''}
+$('#z-lf').value=zlLf();
+$('#z-lf').onchange=e=>{try{localStorage.setItem(ZLF,e.target.value)}catch(_){}toast('Đã chọn: '+e.target.selectedOptions[0].text)};
+$('#z-lt').onclick=async()=>{
+  const z=zlCfg();if(!z){toast('Điền token, Chat ID và bấm Lưu trước');return}
+  const last=[...data.items].filter(live).sort((a,b)=>b.id.localeCompare(a.id))[0];
+  const lk={q:'k',id:last?last.id:'demo'},btn=$('#z-lt');btn.disabled=true;btn.classList.add('ld');
+  const head=(TESTM?'🧪 [TEST]\n':'')+'🔗 '+zlName(who())+' · Thử link';
+  let ok=0;
+  for(const [f,n] of [['plain','Kiểu 1 · link thường'],['md','Kiểu 2 · markdown'],['html','Kiểu 3 · html']]){
+    try{await fetch(ZAPI+z.t+'/sendMessage',{method:'POST',mode:'no-cors',body:zlLinkBody(z.c,head+'\n'+n+(last?'\nMở: '+money(last.amount)+' · '+last.category:''),lk,f)});ok++}catch(e){}
+    await new Promise(r=>setTimeout(r,700));
+  }
+  btn.disabled=false;btn.classList.remove('ld');
+  toast(ok===3?'Đã gửi 3 tin thử — xem trên Zalo rồi chọn kiểu':'⚠️ Gửi được '+ok+'/3 tin');
+};
 $('#z-test').onclick=async()=>{
   const z=zlCfg();if(!z){toast('Điền token, Chat ID và bấm Lưu trước');return}
   const e=$('#z-state');e.style.color='';e.textContent='Đang gửi thử...';$('#z-test').disabled=true;
@@ -2525,7 +2590,8 @@ $('#cfg-export').onclick=async()=>{
 /* ---------- init ---------- */
 $('#a-date').value=today();$('#a-date').min=today();dLabel();
 renderAll();
-sync();
+deepOpen(false);
+sync().finally(()=>deepOpen(true));
 renderHelp();
 renderWho();wlRender();wxRender();wxLoad();
 try{['dr_bio','dr_bio_no','dr_lock'].forEach(k=>localStorage.removeItem(k))}catch(e){}   /* dọn dữ liệu của tính năng đã bỏ (Face ID, mật khẩu Cài đặt) */

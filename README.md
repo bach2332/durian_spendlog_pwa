@@ -320,7 +320,7 @@ Zalo (sent only after the period is confirmed on the Gist), detailed format:
 
 ## Version guard (minV)
 
-Each app build has `APPV` (now `20261128b`). When this build writes the Gist it sets `minV` to the highest version seen. A device whose `APPV` is lower than the Gist's `minV` does not write; it shows "App trên máy này là bản cũ — tắt hẳn app rồi mở lại để cập nhật". Builds older than 20261121c don't know this rule, but their edits to closed periods and purged rows are cleaned by the next sync of an up-to-date device.
+Each app build has `APPV` (now `20261202a`). When this build writes the Gist it sets `minV` to the highest version seen. A device whose `APPV` is lower than the Gist's `minV` does not write; it shows "App trên máy này là bản cũ — tắt hẳn app rồi mở lại để cập nhật". Builds older than 20261121c don't know this rule, but their edits to closed periods and purged rows are cleaned by the next sync of an up-to-date device.
 
 ## Test mode (Chế độ test)
 
@@ -351,3 +351,11 @@ Deleting an entry (expense or income) now requires a reason: the confirm dialog 
 ## Large amount check (> 100 triệu)
 
 The amount box adds `000` automatically, so typing the zeros yourself makes the amount 1,000× too big. On **Lưu**, if the amount is **more than 100,000,000 ₫** (`AMT_WARN`), a ⚠️ "SỐ TIỀN RẤT LỚN" dialog shows the amount (also in triệu/tỷ) and the likely intended value (amount ÷ 1000). **Sửa lại** keeps the form and selects the amount box; **Đúng, lưu** saves as entered. Exactly 100 triệu or less saves without asking. Applies to both expense and income entry.
+
+## Quick-open links in Zalo messages
+
+Every Zalo message for a new / edited / deleted entry ends with a link to that entry (`?k=<item id>`); the closing summary links to the period report (`?p=<period id>`); messages from test mode add `&t=1`. The Zalo Bot API has no buttons, so **Cài đặt → Zalo → Link mở nhanh trong tin** chooses how the link looks: *Link thường* (`👉 https://…`, default), *markdown* (`[👉 Xem chi tiết](url)`, `parse_mode=markdown`), *html* (`<a href>`, `parse_mode=html`, text HTML-escaped) or *Không gắn link*. **🔗 Gửi thử 3 kiểu link** sends one sample of each so you can pick the one that renders as a clickable label on your phones. The choice is stored per device (`dr_zl_lf`).
+
+Opening a link inside Zalo's in-app browser (user agent contains "Zalo") does **not** start the app there: a small page shows "Đang mở bằng trình duyệt của máy…" and redirects to the default browser — Android via `intent://…#Intent;scheme=https;action=android.intent.action.VIEW;end` (default browser, or the installed PWA if Android routes it there), iPhone via `x-safari-https://…` (iOS 17+, Safari). A big **🌐 Mở bằng trình duyệt** button and the hint "⋯ → Mở bằng trình duyệt" cover cases where the redirect is blocked.
+
+In the normal browser the app removes the query from the address bar, loads (syncs if needed) and opens the entry read-only-safe detail sheet (deleted entries show who/when and the delete reason; closed entries show 🔒), or the period detail under Thống kê → 🔒 Chốt sổ. Not found → a toast (deleted for good, other book, or device not connected). A test/real mismatch shows a warning. iPhone note: Safari and a home-screen web app have separate storage, so the link opens Safari, which needs its own setup (Thiết lập nhanh) once.
