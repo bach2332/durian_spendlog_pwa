@@ -320,7 +320,7 @@ Zalo (sent only after the period is confirmed on the Gist), detailed format:
 
 ## Version guard (minV)
 
-Each app build has `APPV` (now `20261202a`). When this build writes the Gist it sets `minV` to the highest version seen. A device whose `APPV` is lower than the Gist's `minV` does not write; it shows "App trên máy này là bản cũ — tắt hẳn app rồi mở lại để cập nhật". Builds older than 20261121c don't know this rule, but their edits to closed periods and purged rows are cleaned by the next sync of an up-to-date device.
+Each app build has `APPV` (now `20261211a`). When this build writes the Gist it sets `minV` to the highest version seen. A device whose `APPV` is lower than the Gist's `minV` does not write; it shows "App trên máy này là bản cũ — tắt hẳn app rồi mở lại để cập nhật". Builds older than 20261121c don't know this rule, but their edits to closed periods and purged rows are cleaned by the next sync of an up-to-date device.
 
 ## Test mode (Chế độ test)
 
@@ -359,3 +359,11 @@ Every Zalo message for a new / edited / deleted entry ends with a link to that e
 Opening a link inside Zalo's in-app browser (user agent contains "Zalo") does **not** start the app there: a small page shows "Đang mở bằng trình duyệt của máy…" and redirects to the default browser — Android via `intent://…#Intent;scheme=https;action=android.intent.action.VIEW;end` (default browser, or the installed PWA if Android routes it there), iPhone via `x-safari-https://…` (iOS 17+, Safari). A big **🌐 Mở bằng trình duyệt** button and the hint "⋯ → Mở bằng trình duyệt" cover cases where the redirect is blocked.
 
 In the normal browser the app removes the query from the address bar, loads (syncs if needed) and opens the entry read-only-safe detail sheet (deleted entries show who/when and the delete reason; closed entries show 🔒), or the period detail under Thống kê → 🔒 Chốt sổ. Not found → a toast (deleted for good, other book, or device not connected). A test/real mismatch shows a warning. iPhone note: Safari and a home-screen web app have separate storage, so the link opens Safari, which needs its own setup (Thiết lập nhanh) once.
+
+## % change vs previous period
+
+- **Home (Nhập):** the month card shows the month's spending with a % tag vs the **same days of the previous month** (e.g. 1–21/11 vs 1–21/10) and the comparison amount; with a budget, a thin black marker on the budget bar shows where last month was at the same point.
+- **Statistics (Theo thời gian):** a switch **So với tháng/tuần/hôm trước | Cùng kỳ năm trước** (remembered per device, `dr_cmp`; hidden in Year view, which always compares with the previous year). Tags on: total, Thu / Chi / Lãi tiles, each orchard (with the comparison amount and a marker on its bar), each expense and income category (categories that existed only in the previous period are listed with 0 ₫ / ▼ 100%).
+- **Same-period rule:** a period that contains today is compared with the same number of days of the comparison period; completed periods are compared whole (month vs whole previous month, clamped to month length; year vs previous year).
+- **Closing report detail:** "So với đợt N" card (total, average per day — periods differ in length — and income), and each category row shows the previous period's amount and %.
+- **Colours:** expense up = red ▲, down = green ▼; income/profit reversed. Previous = 0 → "mới"; both 0 → "—".
