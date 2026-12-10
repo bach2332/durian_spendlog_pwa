@@ -582,7 +582,7 @@ button.lockbtn{background:#8a3b12;color:#fff}button.lockbtn:disabled{background:
     </details>
     <a class="menu" id="s-guide" href="#help" data-hs=""><span>Hướng dẫn sử dụng (User Guide)</span><span class="mut">›</span></a>
   </section>
-  <footer class="ft" id="ft">🌳 Sầu riêng 2027 · v20261211a</footer>
+  <footer class="ft" id="ft">🌳 Sầu riêng 2027 · v20261211b</footer>
 </main>
 
 <nav class="tabs">
@@ -688,7 +688,7 @@ const K={token:'dr_token',gist:'dr_gist',cache:'dr_cache',dirty:'dr_dirty',base:
 const DEF_CATS=['Mua phân','Làm công','Làm cỏ','Phun thuốc','Thu hoạch','Mua cơm','Mua nước','Khác'];
 /* Khoản thu: item.dir==='in'. Khoản không có dir = khoản chi (dữ liệu cũ không phải đổi gì). */
 const DEF_INC=['Bán sầu riêng loại 1','Bán sầu riêng loại 2','Bán sầu riêng loại 3 / xô','Bán cà phê','Thu khác'];
-const APPV='20261211a';   /* máy có bản thấp hơn minV trên Gist sẽ không ghi lên Gist */
+const APPV='20261211b';   /* máy có bản thấp hơn minV trên Gist sẽ không ghi lên Gist */
 const AMT_WARN=1e8;   /* trên 100 triệu thì hỏi lại trước khi lưu */
 const isIn=i=>i.dir==='in';
 /* Tính năng khoản thu: mặc định ẩn, bật ở Cài đặt → Tính năng ẩn (chạm 5 lần vào dòng phiên bản cuối trang). Lưu trong Gist: feat.inc={on,t} */
@@ -734,10 +734,10 @@ function norm(d){
   const o={categories:Array.isArray(d.categories)&&d.categories.length?d.categories:[...DEF_CATS],budget:+d.budget||0,items:Array.isArray(d.items)?d.items:[]};
   if(d.catLog&&typeof d.catLog==='object')o.catLog=d.catLog;
   if(d.budgetT)o.budgetT=d.budgetT;
-  if(Array.isArray(d.purges)&&d.purges.length)o.purges=d.purges;
   o.incomeCats=Array.isArray(d.incomeCats)&&d.incomeCats.length?d.incomeCats:[...DEF_INC];
   if(d.icatLog&&typeof d.icatLog==='object')o.icatLog=d.icatLog;
   if(Array.isArray(d.periods)&&d.periods.length)o.periods=d.periods;
+  if(Array.isArray(d.purges)&&d.purges.length)o.purges=d.purges;   /* thứ tự khóa giống mergeData */
   if(d.minV)o.minV=d.minV;
   if(d.feat&&typeof d.feat==='object')o.feat=d.feat;
   return o;
@@ -820,9 +820,24 @@ function syncUI(){
 /* ---------- GitHub Gist ---------- */
 const tok=()=>localStorage.getItem(K.token)||'';
 const gid=()=>localStorage.getItem(K.gist)||'';
+/* ---- Chống bị GitHub giới hạn (rate limit) ----
+   canon(): so sánh dữ liệu không phụ thuộc thứ tự khóa (trước đây khác thứ tự khóa → tưởng khác → ghi lên liên tục).
+   rlUntil: GitHub báo hết lượt → ngừng gọi đến giờ GitHub cho phép. pushLog: quá 6 lần ghi / 5 phút → tạm ngừng tự đồng bộ 5 phút. */
+const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+let rlUntil=0,pushLog=[],brkUntil=0;
+const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+async function ghErr(r){
+  let m=r.status+'';try{m+=' '+(await r.json()).message}catch(e){}
+  const rem=r.headers.get('x-ratelimit-remaining'),rst=+r.headers.get('x-ratelimit-reset'),ra=+r.headers.get('retry-after');
+  if(r.status===429||(r.status===403&&(rem==='0'||/rate limit/i.test(m)))){
+    rlUntil=Math.max(rlUntil,ra?Date.now()+ra*1000:rst?rst*1000+2000:Date.now()+120000);
+    const e=new Error('GitHub tạm giới hạn số lần gọi — tự thử lại lúc '+hhmm(rlUntil));e.rl=1;return e;
+  }
+  return new Error(m);
+}
 async function gh(path,opt={}){
   const r=await fetch('https://api.github.com'+path,{cache:'no-store',...opt,headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+tok(),'Content-Type':'application/json',...(opt.headers||{})}});
-  if(!r.ok){let m=r.status+'';try{m+=' '+(await r.json()).message}catch(e){}throw new Error(m)}
+  if(!r.ok)throw await ghErr(r);
   return r.json();
 }
 /* ---------- Đồng bộ: tải về → gộp → ghi lên → kiểm tra lại ----------
@@ -949,14 +964,14 @@ async function fetchRemote(cond){
   const h={'Accept':'application/vnd.github+json','Authorization':'Bearer '+tok()};if(cond&&etag)h['If-None-Match']=etag;
   const r=await fetch('https://api.github.com/gists/'+encodeURIComponent(gid()),{cache:'no-store',headers:h});
   if(r.status===304)return{same:true};
-  if(!r.ok){let m=r.status+'';try{m+=' '+(await r.json()).message}catch(e){}throw new Error(m)}
+  if(!r.ok)throw await ghErr(r);
   const e=r.headers.get('ETag');if(e)etag=e;
   const g=await r.json(),f=g.files&&g.files[FILE];
   if(!f)return{d:null};
   let txt=f.content;if(f.truncated)txt=await (await fetch(f.raw_url,{cache:'no-store'})).text();
   return{d:norm(JSON.parse(txt))};
 }
-const putRemote=d=>gh('/gists/'+encodeURIComponent(gid()),{method:'PATCH',body:JSON.stringify({files:{[FILE]:{content:JSON.stringify(d,null,1)}}})});
+const putRemote=d=>(pushLog=[...pushLog.filter(t=>Date.now()-t<300000),Date.now()],gh('/gists/'+encodeURIComponent(gid()),{method:'PATCH',body:JSON.stringify({files:{[FILE]:{content:JSON.stringify(d,null,1)}}})}));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const isDirty=()=>!!localStorage.getItem(K.dirty);
 let storeFull=false;
@@ -969,6 +984,8 @@ async function sync(opt={}){
   keepLocal();
   if(!tok()){status('Chưa kết nối — dữ liệu chỉ lưu trên máy');return false}
   if(syncing){if(opt.local)againLocal=true;else again=true;return false}
+  if(Date.now()<rlUntil){status('⏸ GitHub tạm giới hạn — tự đồng bộ lại lúc '+hhmm(rlUntil)+(isDirty()?' · dữ liệu vẫn còn trên máy':''));setTimeout(()=>{if(Date.now()>=rlUntil&&!syncing)sync({quiet:true})},rlUntil-Date.now()+500);return false}
+  if(!opt.manual&&Date.now()<brkUntil){status('⏸ Tạm ngừng tự đồng bộ đến '+hhmm(brkUntil)+' (ghi quá nhiều lần) — bấm ↻ để đồng bộ ngay');return false}
   syncing=true;let ok=false;syncUI();
   const c0=JSON.stringify(data.categories),b0=data.budget,fresh=!getBase();
   try{
@@ -988,11 +1005,12 @@ async function sync(opt={}){
         let remote=r.d,merged,tries=0,wrote=false,confirmed=null;
         for(;;){
           merged=mergeData(remote,data,fresh);
-          if(!remote||JSON.stringify(merged)!==JSON.stringify(remote)){
+          if(!remote||canon(merged)!==canon(remote)){
+            if(pushLog.filter(t=>Date.now()-t<300000).length>=6){brkUntil=Date.now()+300000;throw new Error('ghi lên quá nhiều lần trong 5 phút — tạm ngừng tự đồng bộ đến '+hhmm(brkUntil))}
             await putRemote(merged);wrote=true;
             await sleep(1200);
             const chk=(await fetchRemote(false)).d;confirmed=chk;
-            if(chk&&JSON.stringify(mergeData(chk,merged))!==JSON.stringify(chk)&&++tries<3){remote=chk;continue}
+            if(chk&&canon(mergeData(chk,merged))!==canon(chk)&&++tries<3){remote=chk;continue}
             if(chk)merged=mergeData(chk,merged);
           }else confirmed=remote;
           break;
@@ -1010,11 +1028,11 @@ async function sync(opt={}){
         if(!againLocal)localStorage.removeItem(K.dirty);
         const tm=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
         status(fresh?'Đã tải '+merged.items.length+' khoản · '+tm:(wrote?'Đã lưu ':'Đã đồng bộ ')+tm+(incNew()?' · '+incNew()+' khoản từ máy khác':''));
-        if(got||JSON.stringify(cur)!==JSON.stringify(data))renderAll();
+        if(got||canon(cur)!==canon(data))renderAll();
         ok=true;
       }
     }
-  }catch(e){const em=/Failed to fetch|NetworkError|Load failed|network/i.test(e.message)?'không có mạng':e.message;lastErr=em;status('Lỗi đồng bộ: '+em+(storeFull?' · '+FULL_MSG.slice(2):isDirty()?' · dữ liệu vẫn còn trên máy, sẽ thử lại':''));if(opt.local)toast('Chưa lưu lên Gist được, sẽ thử lại')}
+  }catch(e){const em=/Failed to fetch|NetworkError|Load failed|network/i.test(e.message)?'không có mạng':e.message;lastErr=em;status('Lỗi đồng bộ: '+em+(storeFull?' · '+FULL_MSG.slice(2):isDirty()?' · dữ liệu vẫn còn trên máy, sẽ thử lại':''));if(opt.local)toast('Chưa lưu lên Gist được, sẽ thử lại');if(e.rl)setTimeout(()=>{if(!syncing)sync({quiet:true})},Math.max(1000,rlUntil-Date.now()+500))}
   syncing=false;if(ok)lastErr='';syncUI();
   if(againLocal){againLocal=again=false;setTimeout(()=>sync({local:true}),300)}
   else if(again){again=false;setTimeout(()=>sync(),300)}
@@ -1025,7 +1043,7 @@ $('#status').onclick=()=>$('#btn-sync').click();
 $('#btn-sync').onclick=async()=>{
   if(!tok()){showTab('set');const d=$('#sd-gh');if(d)d.open=true;toast('Chưa kết nối — hãy thiết lập trước');return}
   if(syncing){toast('Đang đồng bộ...');return}
-  const ok=await sync();
+  brkUntil=0;const ok=await sync({manual:true});
   toast(ok?'✅ '+(lastMsg&&!/^Đang/.test(lastMsg)?lastMsg:'Đã đồng bộ'):'⚠️ '+(lastMsg||'Không đồng bộ được'));
 };
 const load=()=>sync();

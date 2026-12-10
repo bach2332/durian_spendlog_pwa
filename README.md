@@ -320,7 +320,7 @@ Zalo (sent only after the period is confirmed on the Gist), detailed format:
 
 ## Version guard (minV)
 
-Each app build has `APPV` (now `20261211a`). When this build writes the Gist it sets `minV` to the highest version seen. A device whose `APPV` is lower than the Gist's `minV` does not write; it shows "App trên máy này là bản cũ — tắt hẳn app rồi mở lại để cập nhật". Builds older than 20261121c don't know this rule, but their edits to closed periods and purged rows are cleaned by the next sync of an up-to-date device.
+Each app build has `APPV` (now `20261211b`). When this build writes the Gist it sets `minV` to the highest version seen. A device whose `APPV` is lower than the Gist's `minV` does not write; it shows "App trên máy này là bản cũ — tắt hẳn app rồi mở lại để cập nhật". Builds older than 20261121c don't know this rule, but their edits to closed periods and purged rows are cleaned by the next sync of an up-to-date device.
 
 ## Test mode (Chế độ test)
 
@@ -367,3 +367,12 @@ In the normal browser the app removes the query from the address bar, loads (syn
 - **Same-period rule:** a period that contains today is compared with the same number of days of the comparison period; completed periods are compared whole (month vs whole previous month, clamped to month length; year vs previous year).
 - **Closing report detail:** "So với đợt N" card (total, average per day — periods differ in length — and income), and each category row shows the previous period's amount and %.
 - **Colours:** expense up = red ▲, down = green ▼; income/profit reversed. Previous = 0 → "mới"; both 0 → "—".
+
+## Fix: endless sync / GitHub rate limit (v20261211b)
+
+**Cause:** sync decided "local differs from server" with `JSON.stringify(merged) !== JSON.stringify(remote)`. `norm()` (used for data read from the Gist) and `mergeData()` built the object with the keys in a different order (`purges` before vs after `periods`). As soon as the Gist had a `purges` list (after any "Xóa hẳn" use), the two strings never matched even with identical data, so every sync pushed again, re-read to verify, saw a "difference" again and retried up to 3 times — then the 60-second timer and every return to the app repeated it. Each round also re-rendered the screen. Many PATCH + GET calls per minute per device → GitHub rate limit.
+
+**Fix:**
+- All sync comparisons use `canon()` (JSON with sorted keys), and `norm()` uses the same key order as `mergeData()`. Measured: before, 3 writes on open and 3 more every other minute; after, at most one write on open (adds `minV` once) and then only a read per minute (a 304 on GitHub, which does not count toward the limit).
+- **Rate-limit backoff:** on GitHub 403/429 rate-limit replies the app stops calling GitHub until the reset time GitHub gives (`x-ratelimit-reset` / `Retry-After`), shows "⏸ GitHub tạm giới hạn — tự đồng bộ lại lúc hh:mm", and retries by itself then. Data stays on the device meanwhile.
+- **Circuit breaker:** more than 6 writes in 5 minutes pauses automatic sync for 5 minutes (the ↻ button still syncs manually).
