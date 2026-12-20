@@ -320,7 +320,7 @@ Zalo (sent only after the period is confirmed on the Gist), detailed format:
 
 ## Version guard (minV)
 
-Each app build has `APPV` (now `20261211b`). When this build writes the Gist it sets `minV` to the highest version seen. A device whose `APPV` is lower than the Gist's `minV` does not write; it shows "App trên máy này là bản cũ — tắt hẳn app rồi mở lại để cập nhật". Builds older than 20261121c don't know this rule, but their edits to closed periods and purged rows are cleaned by the next sync of an up-to-date device.
+Each app build has `APPV` (now `20261221a`). When this build writes the Gist it sets `minV` to the highest version seen. A device whose `APPV` is lower than the Gist's `minV` does not write; it shows "App trên máy này là bản cũ — tắt hẳn app rồi mở lại để cập nhật". Builds older than 20261121c don't know this rule, but their edits to closed periods and purged rows are cleaned by the next sync of an up-to-date device.
 
 ## Test mode (Chế độ test)
 
@@ -376,3 +376,14 @@ In the normal browser the app removes the query from the address bar, loads (syn
 - All sync comparisons use `canon()` (JSON with sorted keys), and `norm()` uses the same key order as `mergeData()`. Measured: before, 3 writes on open and 3 more every other minute; after, at most one write on open (adds `minV` once) and then only a read per minute (a 304 on GitHub, which does not count toward the limit).
 - **Rate-limit backoff:** on GitHub 403/429 rate-limit replies the app stops calling GitHub until the reset time GitHub gives (`x-ratelimit-reset` / `Retry-After`), shows "⏸ GitHub tạm giới hạn — tự đồng bộ lại lúc hh:mm", and retries by itself then. Data stays on the device meanwhile.
 - **Circuit breaker:** more than 6 writes in 5 minutes pauses automatic sync for 5 minutes (the ↻ button still syncs manually).
+
+## Export to Excel / CSV (Review sheet)
+
+The Review sheet (Lịch sử → Review, and Chốt sổ → Review / Copy Excel) now has **⬇️ Tải file Excel** next to **📋 Sao chép**, plus a small **Tải CSV**. The `.xlsx` is built on the device with no external library (a stored ZIP of SpreadsheetML parts, CRC32 in JS), so it works offline and nothing leaves the phone.
+
+- **Sheet "Chi tiết"**: title row, then Ngày · Vườn · Loại · Danh mục · Nội dung · Số tiền · Người nhập · Người sửa · Trạng thái (Dòng xóa + reason / Đã xóa / Đã chốt sổ). Dates are real Excel dates (`dd/mm/yyyy`), amounts real numbers (`#,##0`, income in green); header row frozen with AutoFilter; column widths set; totals (chi, thu, chênh lệch) at the bottom.
+- **Sheet "Tổng hợp"**: per orchard (chi, entry count, thu, chênh lệch) and per category for expense and income with share %.
+- File name from the review title, e.g. `SauRieng_Thang_11_2026.xlsx`.
+- **iPhone/iPad**: the file is handed to the iOS share sheet (Lưu vào Tệp, Zalo, Mail…) because home-screen web apps often block plain downloads; elsewhere it downloads directly.
+- **CSV**: UTF-8 with BOM (Vietnamese opens correctly in Excel), comma separated.
+- Verified: opens in openpyxl and LibreOffice; 260 rows / totals match the data exactly.
