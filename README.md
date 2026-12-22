@@ -320,7 +320,7 @@ Zalo (sent only after the period is confirmed on the Gist), detailed format:
 
 ## Version guard (minV)
 
-Each app build has `APPV` (now `20261221a`). When this build writes the Gist it sets `minV` to the highest version seen. A device whose `APPV` is lower than the Gist's `minV` does not write; it shows "App trên máy này là bản cũ — tắt hẳn app rồi mở lại để cập nhật". Builds older than 20261121c don't know this rule, but their edits to closed periods and purged rows are cleaned by the next sync of an up-to-date device.
+Each app build has `APPV` (now `20261222a`). When this build writes the Gist it sets `minV` to the highest version seen. A device whose `APPV` is lower than the Gist's `minV` does not write; it shows "App trên máy này là bản cũ — tắt hẳn app rồi mở lại để cập nhật". Builds older than 20261121c don't know this rule, but their edits to closed periods and purged rows are cleaned by the next sync of an up-to-date device.
 
 ## Test mode (Chế độ test)
 
@@ -387,3 +387,7 @@ The Review sheet (Lịch sử → Review, and Chốt sổ → Review / Copy Exce
 - **iPhone/iPad**: the file is handed to the iOS share sheet (Lưu vào Tệp, Zalo, Mail…) because home-screen web apps often block plain downloads; elsewhere it downloads directly.
 - **CSV**: UTF-8 with BOM (Vietnamese opens correctly in Excel), comma separated.
 - Verified: opens in openpyxl and LibreOffice; 260 rows / totals match the data exactly.
+
+## Back-dated entries allowed again (v20261222a)
+
+The "no back-dated entries" rule (⛔ dialog, `min=today` on the date picker, `[Ngày dd/mm]` note tag) was removed: any past date can be picked on the entry screen, for both expense and income. The date chip still turns orange for a day other than today. Safeguards kept: an orchard's **closed period (chốt sổ)** still refuses entries dated inside it when you press Lưu, and the Zalo message shows the entry's date. A date you picked yourself is kept after saving (to enter several items for that day) and is no longer reset to today when you come back to the app; it resets only if you didn't change it.
