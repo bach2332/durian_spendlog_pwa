@@ -1,7 +1,7 @@
 {
-  "name": "Sầu riêng 2027",
-  "short_name": "Sầu riêng",
-  "description": "Sổ chi tiêu vườn sầu riêng, lưu trên GitHub Gist",
+  "name": "Sổ Vườn",
+  "short_name": "Sổ Vườn",
+  "description": "Sổ thu chi vườn sầu riêng và rẫy cà phê",
   "lang": "vi",
   "start_url": "./index.html",
   "scope": "./",

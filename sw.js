@@ -1,6 +1,6 @@
 // Service worker: cache vỏ app để mở được khi offline.
 // Khi sửa index.html, hãy đổi số phiên bản VERSION để máy cập nhật.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = 'durian-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './icon-test-192.png', './icon-test-512.png', './apple-touch-icon-test.png'];
 

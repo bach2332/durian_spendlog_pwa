@@ -320,7 +320,7 @@ Zalo (sent only after the period is confirmed on the Gist), detailed format:
 
 ## Version guard (minV)
 
-Each app build has `APPV` (now `20261222a`). When this build writes the Gist it sets `minV` to the highest version seen. A device whose `APPV` is lower than the Gist's `minV` does not write; it shows "App trên máy này là bản cũ — tắt hẳn app rồi mở lại để cập nhật". Builds older than 20261121c don't know this rule, but their edits to closed periods and purged rows are cleaned by the next sync of an up-to-date device.
+Each app build has `APPV` (now `20261225a`). When this build writes the Gist it sets `minV` to the highest version seen. A device whose `APPV` is lower than the Gist's `minV` does not write; it shows "App trên máy này là bản cũ — tắt hẳn app rồi mở lại để cập nhật". Builds older than 20261121c don't know this rule, but their edits to closed periods and purged rows are cleaned by the next sync of an up-to-date device.
 
 ## Test mode (Chế độ test)
 
@@ -391,3 +391,17 @@ The Review sheet (Lịch sử → Review, and Chốt sổ → Review / Copy Exce
 ## Back-dated entries allowed again (v20261222a)
 
 The "no back-dated entries" rule (⛔ dialog, `min=today` on the date picker, `[Ngày dd/mm]` note tag) was removed: any past date can be picked on the entry screen, for both expense and income. The date chip still turns orange for a day other than today. Safeguards kept: an orchard's **closed period (chốt sổ)** still refuses entries dated inside it when you press Lưu, and the Zalo message shows the entry's date. A date you picked yourself is kept after saving (to enter several items for that day) and is no longer reset to today when you come back to the app; it resets only if you didn't change it.
+
+## UX refresh for phones & non-technical users (v20261225a) + new name "Sổ Vườn"
+
+UI only — **no change to the data format** (Gist file, field names, ids all unchanged; older app versions keep reading the same data).
+
+- **Name & icon:** the app is now **Sổ Vườn** (title, header, manifest `name`/`short_name`, iOS home-screen title, Gist description for new Gists, Excel title/file name `SoVuon_…`). New icon: an open ledger with a detailed durian on the left page and coffee beans + ripe coffee cherries on the right (`icon-192/512`, maskable, `apple-touch-icon`, and the orange TEST variants). Home-screen icons already installed keep the old picture until re-added.
+- **Entry screen:** numbered steps 1-2-3 (Số tiền → Danh mục → Vườn); the amount shows the full value **and in words** ("Ba trăm năm mươi nghìn đồng"); quick buttons 100k / 500k / 1 triệu / 5 triệu; categories are large tiles with an icon (icons come from a name→emoji map in code, `catIcon()`, custom categories get 🏷️ — nothing stored); the hidden `<select id="a-cat">` still holds the value. The **Lưu** button sticks above the tab bar and says exactly what will be saved ("✓ Lưu 350.000 ₫ — Mua cơm · Vườn lớn · Hôm nay 21/11") or what is missing.
+- **Undo:** after saving, a bar "✅ Đã lưu … HOÀN TÁC" stays 5 s. The upload (and the Zalo message, which waits for upload) is held for those 5 s; HOÀN TÁC removes the entry before it ever reaches the server. Leaving the app or saving another entry sends it immediately.
+- **Bottom menu:** same 4 tabs with new line icons; the open tab has a green pill behind the icon, bold green label, a green bar on top and `aria-current`.
+- **Entry detail:** opens read-only first (big amount, icon, "Thứ Bảy, 21/11/2026", who/when); **✏️ Sửa** opens the edit form; **🗑️ Xóa khoản này…** is a separate button away from Save.
+- **History / Statistics:** one bar "‹  Tháng 11/2026 ▾  ›  🌳 Tất cả ▾". Tapping the period opens a large-button sheet (Hôm nay, Hôm qua, Tuần này/trước, Tháng này/trước, Năm nay/trước, and in History "Tự chọn từ ngày… đến ngày…"); tapping the orchard opens a sheet with the 3 orchards. In History, search/filters open with **🔍 Tìm**; **⬇️ Xuất** opens the review/export sheet. Statistics shows totals and Thu/Chi/Lãi first, then **"Tiền chi nhiều nhất vào đâu?"** (top 3 categories, change in words: "giảm 18% so với cùng kỳ…"); the rest (by orchard, all categories, chart, radar, budget) is behind **Xem tất cả…** (remembered per device).
+- **Settings:** grouped into *Dùng hằng ngày* (user & orchard, categories, budget, closing), *Kết nối* (quick setup, Zalo), *Trợ giúp* (text size, guide) and a collapsed **🛠️ Nâng cao** (GitHub, config builder, test mode, CSV import, hidden features).
+- **Text size:** Vừa / Lớn / Rất lớn (CSS `zoom` 1 / 1.12 / 1.25 on the page), stored per device (`dr_fs`).
+- Header: the weather line is hidden when no orchard location is set.
