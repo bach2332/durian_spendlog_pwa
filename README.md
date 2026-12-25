@@ -425,3 +425,11 @@ UI only — **no change to the data format** (Gist file, field names, ids all un
 - **Vườn nhớ lần trước** trên từng máy (`dr_lastg`), tô rõ, đổi bằng 1 chạm.
 - Ghi chú thu thành nút "✏️ Ghi chú"; bỏ các nút 100k/500k/1 triệu/5 triệu (đã có phím 000).
 - Không đổi cấu trúc dữ liệu.
+
+## Trang chủ tổng quan + hộp nhập (v20261225e)
+- Tab đầu đổi thành **🏠 Trang chủ** (luôn là tháng hiện tại): tổng chi + % so với cùng kỳ tháng trước, Thu/Chi/Lãi (khi bật khoản thu), ngân sách, 3 ô vườn (chạm để lọc theo vườn), **Chi nhiều nhất** (top 3, link Thống kê), **Gần đây** (5 khoản, link Lịch sử).
+- Nút **− Thêm khoản chi** / **+ Thêm khoản thu** (nút thu chỉ hiện khi bật khoản thu) mở **hộp nhập** trượt từ dưới lên. Đóng bằng ✕, chạm ra ngoài, vuốt xuống hoặc Esc; đang gõ dở thì hỏi "Bỏ khoản đang nhập?".
+- Lưu xong hộp đóng, Trang chủ cập nhật ngay, khoản mới được tô sáng; Hoàn tác 3 giây.
+- Ngày **quá khứ hoặc tương lai** đều hỏi xác nhận trước khi lưu; "Không lưu" = không lưu.
+- Bỏ "Nhập lại nhanh". Mục "Tiền chi nhiều nhất vào đâu?" chuyển từ Thống kê sang Trang chủ.
+- Không đổi cấu trúc dữ liệu.
