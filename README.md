@@ -405,3 +405,9 @@ UI only — **no change to the data format** (Gist file, field names, ids all un
 - **Settings:** grouped into *Dùng hằng ngày* (user & orchard, categories, budget, closing), *Kết nối* (quick setup, Zalo), *Trợ giúp* (text size, guide) and a collapsed **🛠️ Nâng cao** (GitHub, config builder, test mode, CSV import, hidden features).
 - **Text size:** Vừa / Lớn / Rất lớn (CSS `zoom` 1 / 1.12 / 1.25 on the page), stored per device (`dr_fs`).
 - Header: the weather line is hidden when no orchard location is set.
+
+## Bàn phím ảo không che nút (v20261225b)
+- Khi bàn phím ảo mở ở màn Nhập, nút **Lưu** nổi ngay trên bàn phím — bấm Lưu luôn, không cần tắt bàn phím.
+- Phím **Xong/Enter** trên bàn phím: đủ danh mục + vườn thì lưu luôn; thiếu thì đóng bàn phím và cuộn tới chỗ còn thiếu.
+- Mọi hộp thoại/bảng trượt (sửa khoản, lý do xóa, mật khẩu, thêm danh mục, …) tự đẩy lên trên bàn phím; ô đang gõ và nút chính luôn nhìn thấy.
+- Android: `interactive-widget=resizes-content`; iPhone: đo bằng `visualViewport` (biến CSS `--kbh`). Không đổi dữ liệu.

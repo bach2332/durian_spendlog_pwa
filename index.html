@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#3f7d20">
 <meta name="description" content="Sổ chi tiêu vườn sầu riêng, lưu trên GitHub Gist">
 <link rel="manifest" href="manifest.webmanifest">
@@ -315,7 +315,16 @@ body.test .ft{color:#c2410c;font-weight:700}
 #a-save b{font-size:17.5px}#a-save small{font-size:12.5px;opacity:.9;font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #a-save.inc{background:#2f7d1e}
 #a-save.ready{background:var(--pri);box-shadow:0 6px 18px rgba(63,125,32,.45)}#a-save:not(.ready){opacity:.92}
-body.kb .savebar{bottom:8px}
+/* bàn phím ảo đang mở: nút Lưu nổi ngay trên bàn phím (--kbh = chiều cao bàn phím che màn hình) */
+body.kb .savebar{position:fixed;left:10px;right:10px;bottom:calc(var(--kbh,0px) + 8px);margin:0;z-index:25}
+body.kb #a-save{min-height:52px;padding:8px 10px}
+body.kb #p-add{padding-bottom:84px}
+body.kb #undo{bottom:calc(var(--kbh,0px) + 72px)}
+/* mọi hộp thoại/bảng trượt: đẩy lên trên bàn phím, cuộn được bên trong */
+html.kbo #modal,html.kbo #inc,html.kbo #rv,html.kbo #sc,html.kbo #hp,html.kbo #psh{padding-bottom:var(--kbh)}
+html.kbo #cf,html.kbo #ts,html.kbo #pw{padding-bottom:calc(16px + var(--kbh));align-items:flex-end}
+html.kbo #modal .sheet,html.kbo #inc .sheet,html.kbo #rv .sheet,html.kbo #sc .sheet,html.kbo #hp .sheet,html.kbo #psh .sheet{max-height:calc(100dvh - var(--kbh) - 8px);overflow:auto}
+html.kbo #cf .sheet,html.kbo #ts .sheet,html.kbo #pw .sheet{max-height:calc(100dvh - var(--kbh) - 32px);overflow:auto}
 #undo{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:21;background:#1c2412;color:#fff;border-radius:16px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:600;box-shadow:0 8px 24px #0005;transform:translateY(140%);opacity:0;transition:.25s;pointer-events:none}
 #undo.on{transform:none;opacity:1;pointer-events:auto}
 #undo span{flex:1;min-width:0}
@@ -418,7 +427,7 @@ button.lockbtn{background:#8a3b12;color:#fff}button.lockbtn:disabled{background:
       <div class="dirsw" id="a-dir" role="radiogroup" aria-label="Loại khoản"><button type="button" data-d="out" class="on out">− Chi</button><button type="button" data-d="in" class="in">+ Thu</button></div>
       <div class="stp"><span class="sn">1</span>Số tiền <small>gõ theo nghìn: 35 = 35.000 ₫</small></div>
       <div class="qrow">
-        <div class="abig"><input type="text" id="a-amt" inputmode="numeric" pattern="[0-9]*" placeholder="35" autocomplete="off" enterkeyhint="next" aria-label="Số tiền (nghìn đồng)"></div>
+        <div class="abig"><input type="text" id="a-amt" inputmode="numeric" pattern="[0-9]*" placeholder="35" autocomplete="off" enterkeyhint="done" aria-label="Số tiền (nghìn đồng)"></div>
         <select id="a-cat" aria-label="Danh mục (bắt buộc)" required></select>
       </div>
       <div id="a-kp"></div>
@@ -427,7 +436,7 @@ button.lockbtn{background:#8a3b12;color:#fff}button.lockbtn:disabled{background:
       <div class="ctiles" id="a-tiles" role="radiogroup" aria-label="Danh mục (bắt buộc)"></div>
       <div class="stp"><span class="sn">3</span>Vườn</div>
       <div class="gsel" id="a-g" role="radiogroup" aria-label="Vườn (bắt buộc)"></div>
-      <input type="text" id="a-note" list="a-sug" placeholder="Nội dung (không bắt buộc)" autocomplete="off" enterkeyhint="done" aria-label="Nội dung" style="margin:8px 0 10px">
+      <input type="text" id="a-note" list="a-sug" placeholder="Nội dung (không bắt buộc)" autocomplete="off" enterkeyhint="send" aria-label="Nội dung" style="margin:8px 0 10px">
       <datalist id="a-sug"></datalist>
       <div class="arow">
         <label class="dchip" id="a-dchip" title="Bấm để đổi ngày"><span class="dic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="8.5" cy="15" r="1.2" fill="currentColor" stroke="none"/></svg></span><span class="dtx"><small id="a-dday">Hôm nay</small><b id="a-dlabel"></b></span><input type="date" id="a-date" aria-label="Ngày chi"></label>
@@ -659,7 +668,7 @@ button.lockbtn{background:#8a3b12;color:#fff}button.lockbtn:disabled{background:
     <div class="card fsz" id="s-fs"><div class="fsh"><span class="si">🔠</span><b>Cỡ chữ</b></div><div class="fsb" role="radiogroup" aria-label="Cỡ chữ"><button type="button" data-fs="1">Vừa</button><button type="button" data-fs="1.12" style="font-size:17px">Lớn</button><button type="button" data-fs="1.25" style="font-size:19px">Rất lớn</button></div></div>
     <a class="menu" id="s-guide" href="#help" data-hs=""><span>Hướng dẫn sử dụng (User Guide)</span><span class="mut">›</span></a>
   </section>
-  <footer class="ft" id="ft">📒 Sổ Vườn · v20261225a</footer>
+  <footer class="ft" id="ft">📒 Sổ Vườn · v20261225b</footer>
 </main>
 
 <nav class="tabs">
@@ -779,7 +788,7 @@ const K={token:'dr_token',gist:'dr_gist',cache:'dr_cache',dirty:'dr_dirty',base:
 const DEF_CATS=['Mua phân','Làm công','Làm cỏ','Phun thuốc','Thu hoạch','Mua cơm','Mua nước','Khác'];
 /* Khoản thu: item.dir==='in'. Khoản không có dir = khoản chi (dữ liệu cũ không phải đổi gì). */
 const DEF_INC=['Bán sầu riêng loại 1','Bán sầu riêng loại 2','Bán sầu riêng loại 3 / xô','Bán cà phê','Thu khác'];
-const APPV='20261225a';   /* máy có bản thấp hơn minV trên Gist sẽ không ghi lên Gist */
+const APPV='20261225b';   /* máy có bản thấp hơn minV trên Gist sẽ không ghi lên Gist */
 const AMT_WARN=1e8;   /* trên 100 triệu thì hỏi lại trước khi lưu */
 const isIn=i=>i.dir==='in';
 /* Tính năng khoản thu: mặc định ẩn, bật ở Cài đặt → Tính năng ẩn (chạm 5 lần vào dòng phiên bản cuối trang). Lưu trong Gist: feat.inc={on,t} */
@@ -1661,13 +1670,30 @@ $('#a-date').addEventListener('change',()=>{dPicked=$('#a-date').value!==today()
    ẩn thời tiết + thanh tab, cuộn khung nhập lên trên cùng. Chỉ focus mà bàn phím chưa mở thì giữ nguyên. */
 const kbEl=e=>!!(e&&e.matches&&e.matches('#p-add input[type=text],#p-add input:not([type])'));
 let kbMax=Math.max(innerHeight,window.visualViewport?visualViewport.height:0);
+/* chiều cao phần màn hình bị bàn phím che (iPhone không thu nhỏ trang khi mở bàn phím) */
+function kbVar(){
+  const vv=window.visualViewport;let h=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;if(h<60)h=0;
+  const de=document.documentElement,z=parseFloat(de.style.zoom)||1;de.style.setProperty('--kbh',(h/z).toFixed(0)+'px');de.classList.toggle('kbo',h>0);
+  return h;
+}
+/* khi gõ trong một ô ở bất kỳ màn hình nào: cuộn để cả ô đang gõ và nút chính của khung đó (Lưu/Thêm/…) nằm trên bàn phím */
+function kbReveal(){
+  const el=document.activeElement;if(!(el&&el.matches&&el.matches('input:not([type=checkbox]):not([type=radio]):not([type=date]):not([type=file]),textarea'))||el.closest('#p-add'))return;
+  const vv=window.visualViewport,vh=vv?vv.height+vv.offsetTop:innerHeight;
+  const box=el.closest('.sheet,.sb,.card');if(!box)return;
+  const btns=[...box.querySelectorAll('button')].filter(b=>b.offsetParent&&b.getBoundingClientRect().top>el.getBoundingClientRect().top);
+  const tgt=btns.length?btns[btns.length-1]:el,r=tgt.getBoundingClientRect(),top=el.getBoundingClientRect().top;
+  const over=r.bottom-(vh-10);
+  if(over>0){const sc=el.closest('.sheet');const lim=sc?sc.getBoundingClientRect().top+8:70;const amt=Math.min(over,Math.max(0,top-lim));if(sc&&sc.scrollHeight>sc.clientHeight)sc.scrollTop+=amt;else window.scrollBy({top:amt,behavior:'smooth'})}
+}
 function kbCheck(){
+  kbVar();setTimeout(kbReveal,60);
   const vv=window.visualViewport,vh=vv?vv.height:innerHeight;kbMax=Math.max(kbMax,innerHeight,vh);
   const on=kbEl(document.activeElement)&&vh<kbMax*0.78,was=document.body.classList.contains('kb');
   if(on===was)return;document.body.classList.toggle('kb',on);
   if(on){const go=()=>{const c=$('#p-add .card');window.scrollTo({top:Math.max(0,c.getBoundingClientRect().top+scrollY-8),behavior:'instant'})};requestAnimationFrame(go);setTimeout(go,300)}
 }
-if(window.visualViewport)visualViewport.addEventListener('resize',kbCheck);
+if(window.visualViewport){visualViewport.addEventListener('resize',kbCheck);visualViewport.addEventListener('scroll',kbVar)}
 addEventListener('resize',kbCheck);addEventListener('orientationchange',()=>{kbMax=0;setTimeout(kbCheck,400)});
 document.addEventListener('focusin',()=>setTimeout(kbCheck,50));
 document.addEventListener('focusout',()=>setTimeout(kbCheck,120));
@@ -1720,7 +1746,10 @@ $('#undo-b').onclick=()=>{
     return}
 };
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&undoTm){clearTimeout(undoTm);undoTm=null;undoIt=null;$('#undo').classList.remove('on');save()}});
-$('#a-amt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const c=$('#a-cat');if(c.value)$('#a-note').focus();else{c.focus();try{c.showPicker&&c.showPicker()}catch(_){}}}});
+/* phím Enter/Xong trên bàn phím: đủ thông tin thì lưu luôn, thiếu thì đóng bàn phím và chỉ chỗ còn thiếu */
+$('#a-amt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
+  if($('#a-cat').value&&GD[addG]){$('#a-save').click();return}
+  $('#a-amt').blur();const t=!$('#a-cat').value?$('#a-tiles'):$('#a-g');setTimeout(()=>t.scrollIntoView({block:'center',behavior:'smooth'}),150)}});
 
 /* Hộp xác nhận tự vẽ (hộp thoại gốc của trình duyệt có thể bị chặn) */
 function askConfirm(msg,yes,opt={}){
