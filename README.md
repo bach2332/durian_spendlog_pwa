@@ -417,3 +417,11 @@ UI only — **no change to the data format** (Gist file, field names, ids all un
 - Danh mục ở màn Nhập chỉ còn **1 hàng**: 3 danh mục dùng gần nhất (theo khoản nhập mới nhất của loại thu/chi đang chọn) + nút **➕ Danh mục khác** mở bảng đủ danh mục. Chọn từ bảng thì danh mục đó hiện trong hàng.
 - Bấm **Lưu** với ngày trước hôm nay → hỏi lại "Có đúng là ngày này không?". **Không lưu** = không lưu gì; **Đúng, lưu** = lưu.
 - Không đổi dữ liệu.
+
+## Nhập nhanh 1 màn + huy hiệu danh mục (v20261225d)
+- **Bàn phím số trong app** (1–9, 0, 000, ⌫, C): trên điện thoại ô số tiền chỉ để xem, không bật bàn phím điện thoại. Nút **LƯU** to nằm trong bàn phím, ghi rõ số tiền, danh mục, vườn, ngày.
+- **Nhập lại nhanh**: tối đa 3 khoản hay nhập nhất (cùng danh mục + số tiền + vườn, 90 ngày gần đây); chạm = điền sẵn, vẫn phải bấm LƯU.
+- **Danh mục**: 3 dùng gần nhất + "Tất cả ▾". Mỗi danh mục có **huy hiệu chữ viết tắt + màu** tự tính từ tên (trùng chữ thì lấy từ cuối, vd Làm công = LC, Làm cỏ = Cỏ). Dùng cả ở chi tiết khoản và Thống kê. Không lưu vào dữ liệu.
+- **Vườn nhớ lần trước** trên từng máy (`dr_lastg`), tô rõ, đổi bằng 1 chạm.
+- Ghi chú thu thành nút "✏️ Ghi chú"; bỏ các nút 100k/500k/1 triệu/5 triệu (đã có phím 000).
+- Không đổi cấu trúc dữ liệu.
