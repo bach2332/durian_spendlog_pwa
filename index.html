@@ -307,6 +307,7 @@ body.test .ft{color:#c2410c;font-weight:700}
 .ctiles button{background:var(--card);color:var(--text);border:1.5px solid var(--line);border-radius:14px;padding:7px 2px 6px;min-height:62px;font-size:12.5px;font-weight:700;line-height:1.2;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;word-break:break-word}
 .ctiles button i{font-style:normal;font-size:22px;line-height:1}
 .ctiles button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.ctiles button.cmore{border-style:dashed;color:var(--pri)}
 #a-card.inc .ctiles button.on{background:#2f7d1e;border-color:#2f7d1e}
 .ctiles.need button{border-color:#e0a03a;animation:shk .35s}
 @keyframes shk{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
@@ -327,6 +328,7 @@ html.kbo #modal .sheet,html.kbo #inc .sheet,html.kbo #rv .sheet,html.kbo #sc .sh
 html.kbo #cf .sheet,html.kbo #ts .sheet,html.kbo #pw .sheet{max-height:calc(100dvh - var(--kbh) - 32px);overflow:auto}
 #undo{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:21;background:#1c2412;color:#fff;border-radius:16px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:600;box-shadow:0 8px 24px #0005;transform:translateY(140%);opacity:0;transition:.25s;pointer-events:none}
 #undo.on{transform:none;opacity:1;pointer-events:auto}
+#undo{overflow:hidden}#undo-p{position:absolute;left:0;right:0;bottom:0;height:5px;background:#bef264;transform-origin:left;transform:scaleX(1)}
 #undo span{flex:1;min-width:0}
 #undo button{background:none;color:#bef264;font-weight:900;font-size:15px;padding:8px 10px;min-height:0;box-shadow:none;white-space:nowrap}
 .wx:empty{display:none}
@@ -668,7 +670,7 @@ button.lockbtn{background:#8a3b12;color:#fff}button.lockbtn:disabled{background:
     <div class="card fsz" id="s-fs"><div class="fsh"><span class="si">🔠</span><b>Cỡ chữ</b></div><div class="fsb" role="radiogroup" aria-label="Cỡ chữ"><button type="button" data-fs="1">Vừa</button><button type="button" data-fs="1.12" style="font-size:17px">Lớn</button><button type="button" data-fs="1.25" style="font-size:19px">Rất lớn</button></div></div>
     <a class="menu" id="s-guide" href="#help" data-hs=""><span>Hướng dẫn sử dụng (User Guide)</span><span class="mut">›</span></a>
   </section>
-  <footer class="ft" id="ft">📒 Sổ Vườn · v20261225b</footer>
+  <footer class="ft" id="ft">📒 Sổ Vườn · v20261225c</footer>
 </main>
 
 <nav class="tabs">
@@ -747,7 +749,7 @@ button.lockbtn{background:#8a3b12;color:#fff}button.lockbtn:disabled{background:
 <div id="cf"><div class="sheet"><div id="cf-head"></div><div id="cf-msg"></div><div id="cf-fld"></div><div id="cf-err"></div><div class="row"><button class="sec" id="cf-no">Hủy</button><button class="bad" id="cf-yes">Xác nhận</button></div></div></div>
 <div id="psh"><div class="sheet"><div class="grab"></div><h2 id="psh-t"></h2><div class="psg" id="psh-b"></div><button class="sec" id="psh-x" style="width:100%;margin-top:12px">Đóng</button></div></div>
 <div id="toast"></div>
-<div id="undo" role="status" aria-live="polite"><span id="undo-t"></span><button type="button" id="undo-b">HOÀN TÁC</button></div>
+<div id="undo" role="status" aria-live="polite"><span id="undo-t"></span><button type="button" id="undo-b">HOÀN TÁC</button><i id="undo-p" aria-hidden="true"></i></div>
 
 <script>
 (()=>{
@@ -788,7 +790,7 @@ const K={token:'dr_token',gist:'dr_gist',cache:'dr_cache',dirty:'dr_dirty',base:
 const DEF_CATS=['Mua phân','Làm công','Làm cỏ','Phun thuốc','Thu hoạch','Mua cơm','Mua nước','Khác'];
 /* Khoản thu: item.dir==='in'. Khoản không có dir = khoản chi (dữ liệu cũ không phải đổi gì). */
 const DEF_INC=['Bán sầu riêng loại 1','Bán sầu riêng loại 2','Bán sầu riêng loại 3 / xô','Bán cà phê','Thu khác'];
-const APPV='20261225b';   /* máy có bản thấp hơn minV trên Gist sẽ không ghi lên Gist */
+const APPV='20261225c';   /* máy có bản thấp hơn minV trên Gist sẽ không ghi lên Gist */
 const AMT_WARN=1e8;   /* trên 100 triệu thì hỏi lại trước khi lưu */
 const isIn=i=>i.dir==='in';
 /* Tính năng khoản thu: mặc định ẩn, bật ở Cài đặt → Tính năng ẩn (chạm 5 lần vào dòng phiên bản cuối trang). Lưu trong Gist: feat.inc={on,t} */
@@ -1633,7 +1635,10 @@ const CAT_IC={'mua phân':'🧪','phân':'🧪','làm công':'👷','công':'�
 function catIcon(c){const k=String(c||'').toLowerCase().trim();if(CAT_IC[k])return CAT_IC[k];for(const w in CAT_IC)if(w.length>2&&k.includes(w))return CAT_IC[w];return k.startsWith('bán')?'💰':'🏷️'}
 function renderTiles(){
   const box=$('#a-tiles');if(!box)return;const v=$('#a-cat').value;
-  box.innerHTML=addList().map(c=>`<button type="button" role="radio" aria-checked="${c===v}" class="${c===v?'on':''}" data-cat="${esc(c)}"><i aria-hidden="true">${catIcon(c)}</i>${esc(c)}</button>`).join('');
+  /* chỉ 1 hàng: 3 danh mục dùng gần nhất (theo khoản nhập mới nhất) + nút "Danh mục khác" mở đủ danh sách */
+  const all=addList(),top=recentCats(3);if(v&&all.includes(v)&&!top.includes(v))top[top.length>=3?2:top.length]=v;
+  const tile=c=>`<button type="button" role="radio" aria-checked="${c===v}" class="${c===v?'on':''}" data-cat="${esc(c)}"><i aria-hidden="true">${catIcon(c)}</i>${esc(c)}</button>`;
+  box.innerHTML=top.map(tile).join('')+(all.length>top.length?`<button type="button" class="cmore" data-more="1"><i aria-hidden="true">➕</i>Danh mục khác</button>`:'');
   if(v)box.classList.remove('need');saveSum();
 }
 function saveSum(){
@@ -1644,7 +1649,18 @@ function saveSum(){
   sm.textContent=miss.length?'Còn thiếu: '+miss.join(', '):c+' · '+GD[addG].n+' · '+(d===today()?'Hôm nay ':'')+dmy(d).slice(0,5);
   $('#a-save').classList.toggle('inc',inc);$('#a-save').classList.toggle('ready',!miss.length);
 }
-$('#a-tiles').onclick=e=>{const t=e.target.closest('[data-cat]');if(!t)return;const sel=$('#a-cat');sel.value=t.dataset.cat;sel.dispatchEvent(new Event('change',{bubbles:true}))};
+function recentCats(n){
+  const all=addList(),inc=addDir==='in',seen=[];
+  const its=(data.items||[]).filter(i=>live(i)&&isIn(i)===inc&&all.includes(i.category)).sort((a,b)=>(idTime(b.id)||0)-(idTime(a.id)||0)||(b.date||'').localeCompare(a.date||''));
+  for(const i of its){if(!seen.includes(i.category))seen.push(i.category);if(seen.length>=n)break}
+  for(const c of all){if(seen.length>=n)break;if(!seen.includes(c))seen.push(c)}
+  return seen;
+}
+function catSheet(){
+  const v=$('#a-cat').value;
+  psOpen(addDir==='in'?'Chọn danh mục thu':'Chọn danh mục chi',addList().map(c=>({t:catIcon(c)+' '+esc(c),c,on:c===v})),o=>{const sel=$('#a-cat');sel.value=o.c;sel.dispatchEvent(new Event('change',{bubbles:true}))});
+}
+$('#a-tiles').onclick=e=>{if(e.target.closest('[data-more]')){$('#a-amt').blur();catSheet();return}const t=e.target.closest('[data-cat]');if(!t)return;const sel=$('#a-cat');sel.value=t.dataset.cat;sel.dispatchEvent(new Event('change',{bubbles:true}))};
 $('#a-qamt').onclick=e=>{const b=e.target.closest('[data-qa]');if(!b)return;kSet($('#a-amt'),+b.dataset.qa*1000);$('#a-amt').dispatchEvent(new Event('input',{bubbles:true}))};
 function renderSug(){
   sugCat={};const seen=[];
@@ -1722,20 +1738,28 @@ $('#a-save').onclick=async()=>{
     if(!ok){const f=$('#a-amt');f.focus();try{f.select()}catch(e){}return}
   }
   {const lp=lockOf({g:addG,date});if(lp){await askConfirm(GD[addG].n+' đã chốt sổ đến '+dmy(lp.to)+' (Đợt '+lp.no+').\nKhông thêm khoản vào ngày '+dmy(date)+' được. Chọn ngày sau '+dmy(lp.to).slice(0,5)+' hoặc vườn khác.','Đã hiểu',{danger:'<div class="danger"><span class="skull">🔒</span><b class="t">SỔ ĐÃ CHỐT</b>Khoản trong kỳ đã chốt không thay đổi được.</div>'});return}}
+  /* ngày trong quá khứ: hỏi lại. Bấm "Không" thì không lưu */
+  if(date<today()){
+    const wd=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'][new Date(date+'T00:00').getDay()];
+    const ok=await askConfirm('Khoản '+(addDir==='in'?'thu':'chi')+' '+money(amount)+' · '+category+'\nđang ghi vào '+wd+', '+dmy(date)+' — không phải hôm nay ('+dmy(today())+').\n\nCó đúng là ngày này không?','Đúng, lưu',
+      {danger:'<div class="danger"><span class="skull">🕒</span><b class="t">NGÀY TRONG QUÁ KHỨ</b>'+dmy(date)+'</div>',no:'Không lưu'});
+    if(!ok){toast('Chưa lưu. Sửa lại ngày rồi bấm Lưu.');return}
+  }
   const it={id:uid(),date,note,category,amount,g:addG};if(addDir==='in')it.dir='in';if(who())it.by=who();data.items.push(it);
   if(!keepLocal()){data.items.pop();fullAlert();return}
   zlNew(it);
   $('#a-note').value='';$('#a-amt').value='';kRefresh($('#a-amt'));$('#a-cat').value='';renderAddCats();addG='';gSel($('#a-g'),'');saveSum();
   renderAll();
-  /* chờ 5 giây rồi mới gửi lên server: trong lúc đó bấm HOÀN TÁC là bỏ hẳn khoản vừa nhập */
+  /* chờ 3 giây rồi mới gửi lên server: trong lúc đó bấm HOÀN TÁC là bỏ hẳn khoản vừa nhập */
   localStorage.setItem(K.dirty,'1');undoShow(it);
   if(!matchMedia('(pointer:coarse)').matches)$('#a-amt').focus();
 };
 let undoIt=null,undoTm=null;
-const UNDO_MS=5000;
+const UNDO_MS=3000;
 function undoShow(it){
   if(undoTm){clearTimeout(undoTm);undoTm=null;save()}   /* khoản trước đó: gửi luôn */
   undoIt=it;$('#undo-t').textContent='✅ Đã lưu '+(isIn(it)?'khoản thu +':'')+money(it.amount)+' · '+it.category;$('#undo').classList.add('on');
+  const pb=$('#undo-p');pb.style.transition='none';pb.style.transform='scaleX(1)';void pb.offsetWidth;pb.style.transition='transform '+UNDO_MS+'ms linear';pb.style.transform='scaleX(0)';
   undoTm=setTimeout(()=>{undoTm=null;undoIt=null;$('#undo').classList.remove('on');save()},UNDO_MS);
 }
 $('#undo-b').onclick=()=>{

@@ -411,3 +411,9 @@ UI only — **no change to the data format** (Gist file, field names, ids all un
 - Phím **Xong/Enter** trên bàn phím: đủ danh mục + vườn thì lưu luôn; thiếu thì đóng bàn phím và cuộn tới chỗ còn thiếu.
 - Mọi hộp thoại/bảng trượt (sửa khoản, lý do xóa, mật khẩu, thêm danh mục, …) tự đẩy lên trên bàn phím; ô đang gõ và nút chính luôn nhìn thấy.
 - Android: `interactive-widget=resizes-content`; iPhone: đo bằng `visualViewport` (biến CSS `--kbh`). Không đổi dữ liệu.
+
+## Hoàn tác 3 giây, danh mục gần nhất, xác nhận ngày quá khứ (v20261225c)
+- Thanh **HOÀN TÁC** hiện 3 giây, có vạch chạy lùi dần cho biết thời gian còn lại; hết 3 giây mới gửi lên server.
+- Danh mục ở màn Nhập chỉ còn **1 hàng**: 3 danh mục dùng gần nhất (theo khoản nhập mới nhất của loại thu/chi đang chọn) + nút **➕ Danh mục khác** mở bảng đủ danh mục. Chọn từ bảng thì danh mục đó hiện trong hàng.
+- Bấm **Lưu** với ngày trước hôm nay → hỏi lại "Có đúng là ngày này không?". **Không lưu** = không lưu gì; **Đúng, lưu** = lưu.
+- Không đổi dữ liệu.
